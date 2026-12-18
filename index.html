@@ -765,18 +765,30 @@
       ["Sedang", "Biaya struktur 7% di atas baseline, margin masih aman.", "w"]
     ];
 
-    let CFG = loadConfig();
-    let FL = [];
-    const MAXN = 5, MAXB = 10 * 1048576;
+    
 
-    function loadConfig() {
-      try {
-        return JSON.parse(localStorage.getItem("cc7_config") || "{}") || {};
-      } catch {
-        return {};
-      }
-    }
+let FL = [];
+const MAXN = 5, MAXB = 10 * 1048576;
 
+const DEFAULT_CFG = {
+  mode: "live",
+  n8nUrl: "https://kratos123.app.n8n.cloud/webhook",
+  n8nKey: "rahasia123",
+  sbUrl: "https://syugmsbnsxhkkbeimbwe.supabase.co",
+  sbKey: "sb_publishable_6ZC7sGuCyKhlCDcm02ympw_XSoJPGWj",
+  cc6Url: ""
+};
+
+function loadConfig() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("cc7_config") || "{}") || {};
+    return { ...DEFAULT_CFG, ...saved };
+  } catch {
+    return { ...DEFAULT_CFG };
+  }
+}
+
+let CFG = loadConfig();
     function loadAgentPrefs() {
       try {
         const saved = JSON.parse(localStorage.getItem("cc7_agents") || "null");
