@@ -1,0 +1,1150 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>7-Pod Command Center — Villa Canggu Residence</title>
+  <meta name="description" content="Dasbor Owner proyek Villa Canggu Residence dengan 7 agent AI (CC1–CC6)." />
+  <style>
+    :root {
+      --bg: #F4F1EA;
+      --card: #FFFFFF;
+      --ink: #14213D;
+      --mut: #5B6678;
+      --line: #E3DED0;
+      --acc: #0B6B63;
+      --accbg: #E3EFEC;
+      --warn: #7A4A00;
+      --warnbg: #FFF4E0;
+      --bad: #9B2C2C;
+      --badbg: #FBE9E7;
+      --hdr: #0F1B2D;
+      --btn: #0B6B63;
+      --btni: #FFFFFF;
+      --shadow: 0 2px 10px rgba(15, 27, 45, 0.05);
+      color-scheme: light;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0B1320;
+        --card: #121E33;
+        --ink: #EAEFF7;
+        --mut: #9AA7BD;
+        --line: #243452;
+        --acc: #3CC8BA;
+        --accbg: #12332F;
+        --warn: #F2B35A;
+        --warnbg: #3A2A0E;
+        --bad: #F29B93;
+        --badbg: #3B1A18;
+        --hdr: #070E19;
+        --btn: #3CC8BA;
+        --btni: #0B1320;
+        --shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+        color-scheme: dark;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0B1320;
+      --card: #121E33;
+      --ink: #EAEFF7;
+      --mut: #9AA7BD;
+      --line: #243452;
+      --acc: #3CC8BA;
+      --accbg: #12332F;
+      --warn: #F2B35A;
+      --warnbg: #3A2A0E;
+      --bad: #F29B93;
+      --badbg: #3B1A18;
+      --hdr: #070E19;
+      --btn: #3CC8BA;
+      --btni: #0B1320;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+      color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; }
+    html {
+      scroll-padding-top: calc(72px + env(safe-area-inset-top, 0px));
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 15px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      overflow-x: hidden;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0 0 auto;
+      height: env(safe-area-inset-top, 0px);
+      background: var(--hdr);
+      z-index: 30;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: env(safe-area-inset-top, 0px);
+      z-index: 20;
+      background: var(--hdr);
+      color: #F4F1EA;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      align-items: center;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18);
+    }
+    .brand {
+      margin-right: auto;
+      min-width: 180px;
+    }
+    .brand h1 {
+      font-size: 18px;
+      margin: 0;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+    .brand small {
+      display: block;
+      font-size: 12px;
+      opacity: 0.78;
+      font-weight: 400;
+      margin-top: 2px;
+    }
+    .hdr-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .hdr-btn {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(244, 241, 234, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      color: #F4F1EA;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease;
+      white-space: nowrap;
+    }
+    .hdr-btn:hover { background: rgba(255, 255, 255, 0.16); }
+    .hdr-btn.live {
+      background: rgba(60, 200, 186, 0.18);
+      border-color: rgba(60, 200, 186, 0.45);
+      color: #7CEEE2;
+    }
+
+    /* Pills */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accbg);
+      color: var(--acc);
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .pill.w { background: var(--warnbg); color: var(--warn); }
+    .pill.b { background: var(--badbg); color: var(--bad); }
+    .pill.m { background: var(--line); color: var(--mut); }
+    .pill.hdr-pill {
+      background: rgba(255, 255, 255, 0.1);
+      color: #F4F1EA;
+      font-weight: 500;
+      font-size: 12px;
+    }
+    .pill.hdr-pill.is-live {
+      background: rgba(11, 107, 99, 0.45);
+      color: #7CEEE2;
+      border-color: rgba(60, 200, 186, 0.4);
+    }
+
+    /* Layout */
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px 20px 44px;
+      display: grid;
+      gap: 18px;
+    }
+    .kpi {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+      min-width: 0;
+      box-shadow: var(--shadow);
+    }
+    .card h2 {
+      font-size: 16px;
+      margin: 0 0 12px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .card h2 small {
+      margin-left: auto;
+      font-weight: 500;
+      color: var(--mut);
+      font-size: 12px;
+    }
+    .n { font-size: 30px; font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; }
+    .l { color: var(--mut); font-size: 13px; margin-top: 4px; }
+    .cols {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      align-items: start;
+    }
+    .team {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .ag {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 13px;
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ag-head {
+      display: flex;
+      gap: 6px;
+      align-items: baseline;
+      flex-wrap: wrap;
+    }
+    .ag b { font-size: 15px; }
+    .ag p { margin: 2px 0 4px; font-size: 13px; color: var(--mut); flex: 1; }
+    .bar {
+      height: 6px;
+      background: var(--line);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .bar i {
+      display: block;
+      height: 100%;
+      background: var(--acc);
+      border-radius: 99px;
+    }
+
+    /* Mention Chips */
+    .chips-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .chips-scroll::-webkit-scrollbar { display: none; }
+    .chip-btn {
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      cursor: pointer;
+      white-space: nowrap;
+      flex: 0 0 auto;
+      transition: all 0.15s ease;
+    }
+    .chip-btn:hover {
+      background: var(--accbg);
+      color: var(--acc);
+      border-color: var(--acc);
+    }
+
+    /* Chat */
+    #chat {
+      max-height: 320px;
+      min-height: 180px;
+      overflow-y: auto;
+      padding: 8px 4px;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 10px;
+    }
+    .msg {
+      padding: 10px 13px;
+      border-radius: 12px;
+      margin: 8px 0;
+      max-width: 90%;
+      font-size: 14px;
+      word-wrap: break-word;
+    }
+    .me {
+      background: var(--hdr);
+      color: #F4F1EA;
+      margin-left: auto;
+      border-bottom-right-radius: 4px;
+    }
+    .bot {
+      background: var(--accbg);
+      color: var(--ink);
+      border-bottom-left-radius: 4px;
+    }
+    .rt {
+      font-size: 12px;
+      color: var(--acc);
+      margin: 6px 2px 2px;
+      font-weight: 500;
+    }
+
+    /* Forms & Controls */
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .row.nowrap { flex-wrap: nowrap; }
+    input, select, textarea {
+      font: inherit;
+      font-size: 14px;
+      color: var(--ink);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      min-height: 44px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--acc);
+    }
+    input.grow { flex: 1; min-width: 0; }
+    button.btn {
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: opacity 0.15s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+    button.btn:hover { background: var(--bg); }
+    button.btn.p {
+      background: var(--btn);
+      color: var(--btni);
+      border-color: var(--btn);
+    }
+    button.btn.p:hover { opacity: 0.9; }
+    button.btn.danger {
+      color: var(--bad);
+      border-color: var(--bad);
+      background: var(--badbg);
+    }
+    button.btn.sm { min-height: 40px; padding: 0 14px; font-size: 13px; }
+
+    /* Attachments */
+    .att { position: relative; flex: 0 0 auto; }
+    .menu {
+      position: absolute;
+      bottom: 52px;
+      left: 0;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 6px;
+      min-width: 250px;
+      z-index: 15;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    }
+    .menu button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      min-height: 42px;
+      padding: 0 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .menu button:hover { background: var(--accbg); color: var(--acc); }
+    #files { margin-bottom: 8px; }
+    .fc {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 4px 4px 4px 8px;
+      font-size: 12px;
+      background: var(--bg);
+      max-width: 100%;
+    }
+    .fc span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 160px; }
+    .fc button {
+      min-height: 30px;
+      min-width: 30px;
+      padding: 0;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--mut);
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .fc button:hover { background: var(--badbg); color: var(--bad); }
+    .thumb { width: 36px; height: 36px; object-fit: cover; border-radius: 6px; flex: 0 0 auto; }
+
+    /* Approvals */
+    #aps { max-height: 490px; overflow-y: auto; padding-right: 2px; }
+    .ap {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 13px;
+      margin-bottom: 10px;
+      background: var(--card);
+    }
+    .ap.late {
+      border-color: var(--bad);
+      background: var(--badbg);
+    }
+    .ap h3 { margin: 0 0 4px; font-size: 15px; line-height: 1.3; }
+    .ap p { margin: 0 0 8px; font-size: 13px; color: var(--mut); }
+    .ap .note-input {
+      width: 100%;
+      margin-top: 8px;
+      font-size: 13px;
+      min-height: 40px;
+      padding: 8px 10px;
+    }
+
+    /* Lists */
+    .li {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .li:last-child { border: 0; padding-bottom: 0; }
+    .li time { color: var(--mut); margin-right: 6px; font-size: 12px; font-weight: 600; }
+
+    /* Agent Settings */
+    .set {
+      display: grid;
+      grid-template-columns: 170px 160px 1fr;
+      gap: 10px;
+      align-items: start;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .set:last-child { border-bottom: 0; }
+    .set textarea { width: 100%; min-height: 44px; resize: vertical; }
+    .note { font-size: 12.5px; color: var(--mut); margin: 10px 0 0; line-height: 1.45; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(7, 14, 25, 0.65);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    .modal-head h3 { margin: 0; font-size: 17px; }
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+    .field input, .field select { width: 100%; }
+    .field small { display: block; font-size: 12px; color: var(--mut); margin-top: 4px; }
+
+    /* Toast */
+    #toasts {
+      position: fixed;
+      bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+      right: 18px;
+      left: 18px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      background: var(--hdr);
+      color: #F4F1EA;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 500;
+      max-width: 380px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      animation: fadeIn 0.2s ease;
+    }
+    .toast.ok { border-left: 4px solid #3CC8BA; }
+    .toast.warn { border-left: 4px solid #F2B35A; }
+    .toast.err { border-left: 4px solid #F29B93; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .cols { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 700px) {
+      header { padding: 12px 14px; }
+      main { padding: 14px 14px 36px; gap: 14px; }
+      .card { padding: 15px; border-radius: 14px; }
+      .set { grid-template-columns: 1fr; gap: 8px; }
+      #clk { display: none; }
+      #toasts { align-items: stretch; }
+      .toast { max-width: none; }
+    }
+    @media (max-width: 420px) {
+      .kpi { grid-template-columns: 1fr; }
+      .brand h1 { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>7-Pod Command Center</h1>
+      <small>Villa Canggu Residence · 12 unit</small>
+    </div>
+    <div class="hdr-actions">
+      <span class="pill hdr-pill" id="modeBadge">Mode demo</span>
+      <span class="pill hdr-pill" id="clk">--</span>
+      <button class="hdr-btn" id="themeBtn" type="button" aria-label="Ganti tema terang atau gelap">
+        <span id="themeIcon">🌙</span> <span id="themeLabel">Gelap</span>
+      </button>
+      <button class="hdr-btn" id="connBtn" type="button">⚙️ Koneksi</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. KPI Strip -->
+    <section class="kpi" id="kpi"></section>
+
+    <!-- 2. Main 2-Column Grid: Chat CC1 + Inbox Approval CC2 -->
+    <section class="cols">
+      <div class="card">
+        <h2>Tanya &amp; Perintah ke Agent <small>@nama, @Semua, atau otomatis</small></h2>
+        <div class="chips-scroll" id="chips" aria-label="Pilihan cepat mention agent"></div>
+        <div id="chat" role="log" aria-live="polite"></div>
+        <div class="row" id="files"></div>
+        <div class="row nowrap">
+          <div class="att">
+            <button class="btn" id="plus" type="button" aria-label="Lampirkan file" aria-expanded="false" style="padding:0 14px;font-size:20px;">+</button>
+            <div class="menu" id="menu" hidden>
+              <button type="button" data-k="file">📄 Unggah file (PDF, Excel, gambar)</button>
+              <button type="button" data-k="cam">📷 Ambil foto dengan kamera</button>
+              <button type="button" data-k="paste">📋 Tempel screenshot (Ctrl+V)</button>
+            </div>
+          </div>
+          <input class="grow" id="q" type="text" aria-label="Pesan untuk agent" placeholder="Contoh: @Bayu analisis foto progres ini" />
+          <button class="btn p" id="send" type="button">Kirim</button>
+        </div>
+        <input type="file" id="fin" multiple hidden accept="image/*,.pdf,.xlsx,.csv" />
+        <input type="file" id="cin" accept="image/*" capture="environment" hidden />
+        <p class="note">Pada Mode Live, pesan dikirim ke workflow <b>CC1</b> di n8n. Lampiran (+): maksimal 5 file, 10 MB per file; foto progres ditandai “observasi awal, belum diverifikasi”.</p>
+      </div>
+
+      <div class="card">
+        <h2>Inbox Approval <small id="apc">0 menunggu</small></h2>
+        <div id="aps"></div>
+      </div>
+    </section>
+
+    <!-- 3. Tim Agent (7 Pod) -->
+    <section class="card">
+      <h2>Tim Agent <small>status per pod</small></h2>
+      <div class="team" id="team"></div>
+    </section>
+
+    <!-- 4. Second 2-Column Grid: Activity Feed + Leads CC4 & Risiko Aktif -->
+    <section class="cols">
+      <div class="card">
+        <h2>Activity Feed <small>terbaru</small></h2>
+        <div id="feed"></div>
+      </div>
+      <div class="card">
+        <h2>Lead dari Chat Konsumen <small>CC4 · skor otomatis</small></h2>
+        <div id="leads"></div>
+        <h2 style="margin-top:20px;padding-top:14px;border-top:1px solid var(--line);">Risiko Aktif <small>CC5 &amp; Legal</small></h2>
+        <div id="risk"></div>
+      </div>
+    </section>
+
+    <!-- 5. Pengaturan Agent -->
+    <section class="card">
+      <h2>
+        Pengaturan Agent
+        <small>tugas tambahan &amp; tingkat model AI</small>
+      </h2>
+      <div id="set"></div>
+      <div class="row" style="margin-top:14px;justify-content:space-between;">
+        <p class="note" style="margin:0;max-width:740px;">
+          Tingkat model: <b>Ringan</b> = rutin &amp; hemat, <b>Menengah</b> = analisis harian, <b>Kuat</b> = lintas bidang / risiko hukum. Persetujuan akhir tetap di tangan manusia.
+        </p>
+        <button class="btn p" id="saveAgentsBtn" type="button">Simpan Pengaturan</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Pengaturan Koneksi Backend -->
+  <div class="modal-backdrop" id="connModal" role="dialog" aria-modal="true" aria-labelledby="connTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="connTitle">Pengaturan Koneksi</h3>
+        <button class="btn sm" id="closeConnBtn" type="button" aria-label="Tutup">✕</button>
+      </div>
+      <form id="connForm">
+        <div class="field">
+          <label for="cfgMode">Mode Operasi</label>
+          <select id="cfgMode">
+            <option value="demo">Mode Demo (Data Contoh)</option>
+            <option value="live">Mode Live (Supabase &amp; n8n)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="cfgN8nUrl">n8n Production Base URL</label>
+          <input id="cfgN8nUrl" type="url" placeholder="https://nama-instance.n8n.cloud/webhook" />
+          <small>Tanpa garis miring (/) di akhir. Dipakai untuk endpoint <code>/cc/chat</code> dan <code>/cc/aksi</code>.</small>
+        </div>
+        <div class="field">
+          <label for="cfgN8nKey">n8n Header Auth (X-API-Key)</label>
+          <input id="cfgN8nKey" type="password" placeholder="Masukkan X-API-Key" />
+        </div>
+        <div class="field">
+          <label for="cfgSbUrl">Supabase URL</label>
+          <input id="cfgSbUrl" type="url" placeholder="https://proyek-anda.supabase.co" />
+        </div>
+        <div class="field">
+          <label for="cfgSbKey">Supabase Anon Key</label>
+          <input id="cfgSbKey" type="password" placeholder="Masukkan anon public key" />
+        </div>
+        <div class="field">
+          <label for="cfgCc6Url">CC6 Upload Webhook URL (Opsional)</label>
+          <input id="cfgCc6Url" type="url" placeholder="https://nama-instance.n8n.cloud/webhook/cc/upload" />
+          <small>Disiapkan untuk integrasi unggah file/dokumen CC6.</small>
+        </div>
+        <div class="row" style="justify-content:flex-end;margin-top:16px;">
+          <button class="btn" id="cancelConnBtn" type="button">Batal</button>
+          <button class="btn p" type="submit">Simpan Koneksi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toasts" aria-live="polite"></div>
+
+  <script>
+    const $ = s => document.querySelector(s);
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+    const DEFAULT_AG = [
+      { n: "Arya", p: 1, r: "Lead & Lahan", s: "bekerja", t: "Memeriksa zonasi dan sempadan pantai untuk 2 lokasi kandidat.", a: 3, m: "Kuat", note: "" },
+      { n: "Dewi", p: 2, r: "Design", s: "bekerja", t: "Merevisi tata letak unit B agar KDB sesuai batas; menunggu keputusan Legal.", a: 2, m: "Menengah", note: "" },
+      { n: "Bayu", p: 3, r: "Construct", s: "idle", t: "Menunggu gambar final dari Design sebelum menyusun jadwal dan RAB struktur.", a: 0, m: "Menengah", note: "" },
+      { n: "Sari", p: 4, r: "Admin", s: "menunggu_approval", t: "Draf berkas PBG lengkap; perlu persetujuan Owner.", a: 1, m: "Ringan", note: "" },
+      { n: "Wira", p: 5, r: "Finance", s: "menunggu_approval", t: "RAB Tahap 2 melebihi baseline; skenario ROI dan break-even sudah disiapkan.", a: 2, m: "Menengah", note: "" },
+      { n: "Ayu", p: 6, r: "Legal", s: "terblokir", t: "Menemukan KDB melebihi batas; tidak lanjut ke perizinan sebelum ada revisi.", a: 2, m: "Kuat", note: "" },
+      { n: "Komang", p: 7, r: "Marketing", s: "bekerja", t: "Menyusun kalender konten pra-penjualan dan analisis harga pesaing di OTA.", a: 4, m: "Ringan", note: "" }
+    ];
+
+    const ST = {
+      bekerja: ["Bekerja", ""],
+      menunggu_approval: ["Menunggu approval", "w"],
+      idle: ["Idle", "m"],
+      terblokir: ["Terblokir", "b"]
+    };
+
+    const NM = {
+      arya: "Arya · Lead & Lahan",
+      dewi: "Dewi · Design",
+      bayu: "Bayu · Construct",
+      sari: "Sari · Admin",
+      wira: "Wira · Finance",
+      ayu: "Ayu · Legal",
+      komang: "Komang · Marketing"
+    };
+
+    let AG = loadAgentPrefs();
+    let AP = [
+      { id: 1, j: "Materi peluncuran pra-penjualan (3 varian)", by: "Komang · Marketing", r: "TINGGI", sla: "Lewat SLA 12 jam", late: 1 },
+      { id: 2, j: "KDB 62% melebihi batas 60%", by: "Ayu · Legal. Kurangi footprint unit B sekitar 40 m² atau ajukan dispensasi.", r: "TINGGI", sla: "Sisa 6 jam" },
+      { id: 3, j: "RAB Tahap 2 naik 7% dari baseline", by: "Wira · Finance. Penyebab utama harga material struktur.", r: "NORMAL", sla: "Sisa 1 hari" },
+      { id: 4, j: "Berkas PBG siap diajukan", by: "Sari · Admin. 14 dari 14 dokumen lengkap dan sudah diperiksa Legal.", r: "NORMAL", sla: "Sisa 2 hari" }
+    ];
+    let FEED = [
+      ["09:47", "Handoff", "Komang meneruskan prospek #2041 (skor 82) ke Tim Legal dan memberi tahu Anda."],
+      ["09:38", "Peringatan", "Ayu menemukan KDB melebihi batas dan menghentikan proses perizinan. Keputusan ada di Inbox Anda."],
+      ["09:20", "Handoff", "Dewi menyerahkan revisi denah ke Bayu: unit B diperkecil, akses servis dipindah ke sisi timur."],
+      ["08:55", "Selesai", "Wira menyelesaikan 3 skenario ROI (okupansi 55%, 65%, 75%) untuk review Anda."],
+      ["08:30", "Reminder", "Sari mengingatkan Manajer Proyek: approval materi pemasaran lewat 12 jam, eskalasi dikirim."],
+      ["07:00", "Selesai", "Briefing pagi terkirim ke Telegram Owner dan grup proyek."]
+    ];
+    let LEADS = [
+      ["#2041", "Panas · 82", "Menunggu Tim Legal", "b"],
+      ["#2038", "Hangat · 64", "Dibalas Komang", "w"],
+      ["#2029", "Hangat · 71", "Kunjungan 18 Des", "w"],
+      ["#2035", "Dingin · 31", "Nurturing otomatis", "m"]
+    ];
+    let RISK = [
+      ["Tinggi", "Pelanggaran KDB menahan perizinan dan jadwal Tahap 3.", "b"],
+      ["Sedang", "Biaya struktur 7% di atas baseline, margin masih aman.", "w"]
+    ];
+
+    let CFG = loadConfig();
+    let FL = [];
+    const MAXN = 5, MAXB = 10 * 1048576;
+
+    function loadConfig() {
+      try {
+        return JSON.parse(localStorage.getItem("cc7_config") || "{}") || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function loadAgentPrefs() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("cc7_agents") || "null");
+        if (Array.isArray(saved) && saved.length === DEFAULT_AG.length) {
+          return DEFAULT_AG.map((a, i) => ({ ...a, m: saved[i].m || a.m, note: saved[i].note || "" }));
+        }
+      } catch {}
+      return DEFAULT_AG.map(a => ({ ...a }));
+    }
+
+    function toast(msg, type = "ok") {
+      const box = $("#toasts");
+      const el = document.createElement("div");
+      el.className = "toast " + type;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 220); }, 3400);
+    }
+
+    /* Theme Toggle */
+    function applyTheme(theme) {
+      if (theme === "dark" || theme === "light") {
+        document.documentElement.setAttribute("data-theme", theme);
+      } else {
+        document.documentElement.removeAttribute("data-theme");
+      }
+      const isDark = theme === "dark" || (!theme && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      $("#themeIcon").textContent = isDark ? "☀️" : "🌙";
+      $("#themeLabel").textContent = isDark ? "Terang" : "Gelap";
+    }
+    const savedTheme = localStorage.getItem("cc7_theme");
+    applyTheme(savedTheme);
+    $("#themeBtn").onclick = () => {
+      const cur = document.documentElement.getAttribute("data-theme");
+      const isDarkNow = cur === "dark" || (!cur && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      const next = isDarkNow ? "light" : "dark";
+      localStorage.setItem("cc7_theme", next);
+      applyTheme(next);
+    };
+
+    /* Clock WITA */
+    function tickClock() {
+      try {
+        const d = new Date();
+        const t = d.toLocaleTimeString("id-ID", { timeZone: "Asia/Makassar", hour: "2-digit", minute: "2-digit" });
+        const day = d.toLocaleDateString("id-ID", { timeZone: "Asia/Makassar", weekday: "short", day: "numeric", month: "short" });
+        $("#clk").textContent = `${day} · ${t.replace(".", ":")} WITA`;
+      } catch {
+        $("#clk").textContent = "WITA";
+      }
+    }
+    tickClock();
+    setInterval(tickClock, 30000);
+
+    function updateModeUI() {
+      const live = CFG.mode === "live";
+      const badge = $("#modeBadge");
+      badge.textContent = live ? "Live · Terhubung" : "Mode demo";
+      badge.classList.toggle("is-live", live);
+      $("#connBtn").classList.toggle("live", live);
+    }
+
+    /* Renderers */
+    function kpi() {
+      const w = AG.filter(a => a.s === "bekerja").length;
+      $("#kpi").innerHTML = [
+        [w + " / 7", "Agent sedang bekerja"],
+        [AP.length, "Menunggu keputusan Anda"],
+        [12, "Tugas selesai hari ini"],
+        [RISK.length, "Risiko perlu perhatian"]
+      ].map(x => `<div class="card"><div class="n">${x[0]}</div><div class="l">${x[1]}</div></div>`).join("");
+      $("#apc").textContent = AP.length + " menunggu";
+    }
+
+    function team() {
+      $("#team").innerHTML = AG.map(a => `
+        <div class="ag">
+          <div class="ag-head"><b>${esc(a.n)}</b><span class="l">Pod ${a.p} · ${esc(a.r)}</span></div>
+          <div><span class="pill ${ST[a.s][1]}">${ST[a.s][0]}</span></div>
+          <p>${esc(a.t)}</p>
+          <div class="bar"><i style="width:${Math.min(100, a.a * 22)}%"></i></div>
+          <div class="l">${a.a} tugas aktif · model ${esc(a.m)}</div>
+        </div>`).join("");
+    }
+
+    function aps() {
+      $("#aps").innerHTML = AP.length ? AP.map(x => `
+        <div class="ap ${x.late ? "late" : ""}">
+          <h3>${esc(x.j)}</h3>
+          <p>${esc(x.by)}</p>
+          <div class="row" style="margin-bottom:6px;">
+            <span class="pill ${x.late ? "b" : "w"}">${esc(x.sla)}</span>
+            <span class="pill m">Risiko ${esc(x.r)}</span>
+          </div>
+          <input class="note-input" id="note-${esc(x.id)}" type="text" placeholder="Catatan keputusan (opsional)" />
+          <div class="row" style="margin-top:8px;">
+            <button class="btn p sm" type="button" onclick="dec('${esc(x.id)}','setuju','menyetujui')">Setujui</button>
+            <button class="btn sm" type="button" onclick="dec('${esc(x.id)}','revisi','meminta revisi')">Revisi</button>
+            <button class="btn danger sm" type="button" onclick="dec('${esc(x.id)}','tolak','menolak')">Tolak</button>
+          </div>
+        </div>`).join("") : "<p class='l'>Tidak ada keputusan yang menunggu.</p>";
+    }
+
+    async function dec(id, action, label) {
+      const x = AP.find(a => String(a.id) === String(id));
+      if (!x) return;
+      const note = ($("#note-" + CSS.escape(String(id)))?.value || "").trim();
+
+      if (CFG.mode === "live" && CFG.n8nUrl) {
+        try {
+          const res = await fetch(`${CFG.n8nUrl.replace(/\/+$/, "")}/cc/aksi`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              ...(CFG.n8nKey ? { "X-API-Key": CFG.n8nKey } : {})
+            },
+            body: JSON.stringify({ approval_id: id, action, catatan: note, actor: "Pemilik" })
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          toast(`Keputusan "${action}" terkirim ke CC2.`, "ok");
+        } catch (err) {
+          toast("Gagal mengirim ke CC2 (cek CORS/URL). Disimpan sementara di layar.", "warn");
+        }
+      } else {
+        toast(`Demo: Anda ${label} "${x.j}".`, "ok");
+      }
+
+      AP = AP.filter(a => String(a.id) !== String(id));
+      FEED.unshift(["Baru", "Selesai", `Anda ${label} “${x.j}”${note ? " (" + note + ")" : ""}.`]);
+      aps(); feed(); kpi();
+    }
+
+    function feed() {
+      $("#feed").innerHTML = FEED.map(f => `
+        <div class="li">
+          <time>${esc(f[0])}</time>
+          <span class="pill ${f[1] === "Peringatan" ? "b" : f[1] === "Reminder" ? "w" : ""}">${esc(f[1])}</span>
+          ${esc(f[2])}
+        </div>`).join("");
+    }
+
+    function side() {
+      $("#leads").innerHTML = LEADS.map(l => `
+        <div class="li"><b>${esc(l[0])}</b> <span class="pill ${l[3]}">${esc(l[1])}</span> ${esc(l[2])}</div>`).join("");
+      $("#risk").innerHTML = RISK.map(r => `
+        <div class="li"><span class="pill ${r[2]}">${esc(r[0])}</span> ${esc(r[1])}</div>`).join("");
+    }
+
+    function sets() {
+      $("#set").innerHTML = AG.map((a, i) => `
+        <div class="set">
+          <div><b>${esc(a.n)}</b><div class="l">Pod ${a.p} · ${esc(a.r)}</div></div>
+          <select id="ag-m-${i}" aria-label="Tingkat model ${esc(a.n)}">
+            ${["Ringan", "Menengah", "Kuat"].map(m => `<option ${m === a.m ? "selected" : ""}>${m}</option>`).join("")}
+          </select>
+          <textarea id="ag-n-${i}" rows="2" aria-label="Instruksi tambahan ${esc(a.n)}" placeholder="Tugas atau ketentuan tambahan untuk ${esc(a.n)} (opsional)">${esc(a.note || "")}</textarea>
+        </div>`).join("");
+    }
+
+    $("#saveAgentsBtn").onclick = () => {
+      AG = AG.map((a, i) => ({
+        ...a,
+        m: $("#ag-m-" + i).value,
+        note: $("#ag-n-" + i).value.trim()
+      }));
+      localStorage.setItem("cc7_agents", JSON.stringify(AG.map(a => ({ n: a.n, m: a.m, note: a.note }))));
+      team();
+      toast("Pengaturan agent disimpan di perangkat ini.", "ok");
+    };
+
+    /* Chat CC1 */
+    function hint(t) {
+      const c = $("#chat");
+      c.innerHTML += `<div class="rt">${esc(t)}</div>`;
+      c.scrollTop = c.scrollHeight;
+    }
+
+    async function say(t, fl = [], isInit = false) {
+      const c = $("#chat");
+      const m = (t.match(/@(\w+)/) || [])[1];
+      const k = m && m.toLowerCase();
+
+      c.innerHTML += `<div class="msg me">${esc(t)}${fl.length ? "<br><small>📎 " + fl.map(f => esc(f.name)).join(", ") + "</small>" : ""}</div>`;
+      const rt = k === "semua" ? "Rapat tim: tiap agent menjawab satu kalimat."
+        : k && NM[k] ? "Langsung ke " + NM[k] + "."
+        : "Router: dialihkan ke Wira · Finance, pendukung Bayu · Construct.";
+      c.innerHTML += `<div class="rt">${esc(rt)}</div>`;
+
+      if (!isInit && CFG.mode === "live" && CFG.n8nUrl) {
+        try {
+          const res = await fetch(`${CFG.n8nUrl.replace(/\/+$/, "")}/cc/chat`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              ...(CFG.n8nKey ? { "X-API-Key": CFG.n8nKey } : {})
+            },
+            body: JSON.stringify({ message: t, actor: "Pemilik", files: fl.map(f => ({ name: f.name, size: f.size, type: f.type })) })
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          const reply = data.reply || data.answer || data.message || JSON.stringify(data);
+          c.innerHTML += `<div class="msg bot">${esc(reply)}</div>`;
+          c.scrollTop = c.scrollHeight;
+          return;
+        } catch (err) {
+          toast("Koneksi CC1 gagal; menampilkan balasan fallback.", "warn");
+        }
+      }
+
+      const fallback = fl.length
+        ? `Contoh: ${fl.length} file diterima. Pada versi terhubung (CC1/CC6), file dianalisis agent dan ditandai “observasi awal, belum diverifikasi”.`
+        : "Ini contoh balasan. Hubungkan URL n8n di menu Koneksi lalu pilih Mode Live untuk jawaban asli dari agent.";
+      c.innerHTML += `<div class="msg bot">${esc(fallback)}</div>`;
+      c.scrollTop = c.scrollHeight;
+    }
+
+    $("#chips").innerHTML = ["Otomatis (router)", "@Semua", ...Object.keys(NM).map(k => "@" + k[0].toUpperCase() + k.slice(1))]
+      .map(x => `<button class="chip-btn" type="button" data-c="${esc(x)}">${esc(x)}</button>`).join("");
+    $("#chips").onclick = e => {
+      const c = e.target.dataset.c;
+      if (!c) return;
+      $("#q").value = c[0] === "@" ? c + " " : "";
+      $("#q").focus();
+    };
+    $("#send").onclick = () => {
+      const v = $("#q").value.trim();
+      if (v || FL.length) {
+        say(v || "(lampiran tanpa pesan)", FL.slice());
+        $("#q").value = "";
+        FL = [];
+        rf();
+      }
+    };
+    $("#q").onkeydown = e => { if (e.key === "Enter") $("#send").click(); };
+
+    /* Attachments */
+    function rf() {
+      $("#files").innerHTML = FL.map((f, i) => `
+        <span class="fc">
+          ${f.type.startsWith("image/") ? `<img class="thumb" alt="" src="${URL.createObjectURL(f)}">` : "📄"}
+          <span>${esc(f.name)} · ${Math.max(1, Math.round(f.size / 1024))} KB</span>
+          <button type="button" aria-label="Hapus ${esc(f.name)}" onclick="FL.splice(${i},1);rf()">✕</button>
+        </span>`).join("");
+    }
+    function addF(list) {
+      for (const f of list) {
+        if (FL.length >= MAXN) { toast("Maksimal " + MAXN + " file per pesan.", "warn"); break; }
+        if (f.size > MAXB) { toast(f.name + " lebih dari 10 MB.", "warn"); continue; }
+        FL.push(f);
+      }
+      rf();
+    }
+    $("#plus").onclick = () => {
+      const m = $("#menu");
+      m.hidden = !m.hidden;
+      $("#plus").setAttribute("aria-expanded", String(!m.hidden));
+    };
+    document.addEventListener("click", e => {
+      if (!e.target.closest(".att")) {
+        $("#menu").hidden = true;
+        $("#plus").setAttribute("aria-expanded", "false");
+      }
+    });
+    $("#menu").onclick = e => {
+      const k = e.target.dataset.k;
+      if (!k) return;
+      $("#menu").hidden = true;
+      if (k === "file") $("#fin").click();
+      else if (k === "cam") $("#cin").click();
+      else { hint("Tekan Ctrl+V di kolom pesan untuk menempel screenshot."); $("#q").focus(); }
+    };
+    $("#fin").onchange = e => { addF(e.target.files); e.target.value = ""; };
+    $("#cin").onchange = e => { addF(e.target.files); e.target.value = ""; };
+    $("#q").addEventListener("paste", e => {
+      const g = [...(e.clipboardData?.items || [])].filter(i => i.type.startsWith("image/")).map(i => i.getAsFile()).filter(Boolean);
+      if (g.length) { e.preventDefault(); addF(g); }
+    });
+
+    /* Connection Modal */
+    function openModal() {
+      $("#cfgMode").value = CFG.mode || "demo";
+      $("#cfgN8nUrl").value = CFG.n8nUrl || "";
+      $("#cfgN8nKey").value = CFG.n8nKey || "";
+      $("#cfgSbUrl").value = CFG.sbUrl || "";
+      $("#cfgSbKey").value = CFG.sbKey || "";
+      $("#cfgCc6Url").value = CFG.cc6Url || "";
+      $("#connModal").classList.add("open");
+    }
+    function closeModal() { $("#connModal").classList.remove("open"); }
+    $("#connBtn").onclick = openModal;
+    $("#closeConnBtn").onclick = closeModal;
+    $("#cancelConnBtn").onclick = closeModal;
+    $("#connModal").onclick = e => { if (e.target === $("#connModal")) closeModal(); };
+    $("#connForm").onsubmit = async e => {
+      e.preventDefault();
+      CFG = {
+        mode: $("#cfgMode").value,
+        n8nUrl: $("#cfgN8nUrl").value.trim(),
+        n8nKey: $("#cfgN8nKey").value.trim(),
+        sbUrl: $("#cfgSbUrl").value.trim(),
+        sbKey: $("#cfgSbKey").value.trim(),
+        cc6Url: $("#cfgCc6Url").value.trim()
+      };
+      localStorage.setItem("cc7_config", JSON.stringify(CFG));
+      updateModeUI();
+      closeModal();
+      toast(CFG.mode === "live" ? "Beralih ke Mode Live." : "Beralih ke Mode Demo.", "ok");
+      if (CFG.mode === "live") await syncSupabase();
+    };
+
+    async function syncSupabase() {
+      if (!CFG.sbUrl || !CFG.sbKey) {
+        toast("Lengkapi Supabase URL & Anon Key untuk memuat data asli.", "warn");
+        return;
+      }
+      const base = CFG.sbUrl.replace(/\/+$/, "");
+      const headers = { apikey: CFG.sbKey, Authorization: "Bearer " + CFG.sbKey };
+      try {
+        const [apRes, fdRes, ldRes] = await Promise.allSettled([
+          fetch(`${base}/rest/v1/cc_approvals?select=*&limit=20`, { headers }),
+          fetch(`${base}/rest/v1/cc_activity_feed?select=*&order=ts.desc&limit=10`, { headers }),
+          fetch(`${base}/rest/v1/cc_leads?select=*&limit=10`, { headers })
+        ]);
+        if (apRes.status === "fulfilled" && apRes.value.ok) {
+          const rows = await apRes.value.json();
+          if (rows.length) {
+            AP = rows.map(r => ({
+              id: r.id,
+              j: r.title || r.summary || "Tiket Persetujuan",
+              by: r.agent_slug || "Agent",
+              r: r.risk_level || "NORMAL",
+              sla: r.sla_status || "Aktif",
+              late: String(r.sla_status || "").toLowerCase().includes("lewat") ? 1 : 0
+            }));
+          }
+        }
+        if (fdRes.status === "fulfilled" && fdRes.value.ok) {
+          const rows = await fdRes.value.json();
+          if (rows.length) {
+            FEED = rows.map(r => [
+              r.ts ? new Date(r.ts).toLocaleTimeString("id-ID", { timeZone: "Asia/Makassar", hour: "2-digit", minute: "2-digit" }).replace(".", ":") : "--:--",
+              r.kind || "Info",
+              r.message || ""
+            ]);
+          }
+        }
+        if (ldRes.status === "fulfilled" && ldRes.value.ok) {
+          const rows = await ldRes.value.json();
+          if (rows.length) {
+            LEADS = rows.map(r => [
+              r.session_id || "#" + r.id,
+              `${r.label || "Dingin"} · ${r.skor ?? 0}`,
+              r.handled_by === "human" ? "Tim Manusia" : "Komang AI",
+              r.label === "Panas" ? "b" : r.label === "Hangat" ? "w" : "m"
+            ]);
+          }
+        }
+        kpi(); aps(); feed(); side();
+        toast("Sinkronisasi data Supabase selesai.", "ok");
+      } catch {
+        toast("Gagal memuat data Supabase. Menampilkan data contoh.", "err");
+      }
+    }
+
+    /* Boot */
+    updateModeUI();
+    say("@Ayu apakah dispensasi KDB mungkin untuk lokasi ini?", [], true);
+    kpi(); team(); aps(); feed(); side(); sets();
+  </script>
+</body>
+</html>
