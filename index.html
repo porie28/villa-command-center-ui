@@ -977,7 +977,14 @@
           });
           if (!res.ok) throw new Error("HTTP " + res.status);
           const data = await res.json();
-          const reply = data.reply || data.answer || data.message || JSON.stringify(data);
+          let reply = "";
+if (data && Array.isArray(data.pesan) && data.pesan.length > 0) {
+  reply = data.pesan
+    .map(p => (data.pesan.length > 1 ? `**${p.label || p.nama}:**\n` : "") + p.teks)
+    .join("\n\n---\n\n");
+} else {
+  reply = data?.reply || data?.answer || data?.message || JSON.stringify(data);
+}
           c.innerHTML += `<div class="msg bot">${esc(reply)}</div>`;
           c.scrollTop = c.scrollHeight;
           return;
