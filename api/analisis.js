@@ -1,43 +1,69 @@
-
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
 
   try {
-    const { nama, mime, ukuran } = req.body || {};
-    if (!nama) return res.status(400).json({ error: "Nama file wajib diisi" });
-    if (ukuran > 10 * 1024 * 1024) return res.status(400).json({ error: "Ukuran file maksimal 10 MB" });
+    const { text, session_id, files } = req.body || {};
+    if (!Array.isArray(files) || !files.length) {
+      return res.status(400).json({ error: "Tidak ada file yang dikirim" });
+    }
 
     const sbUrl = (process.env.SUPABASE_URL || "").replace(/\/+$/, "");
     const sbServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
-    if (!sbUrl || !sbServiceKey) {
-      return res.status(500).json({ error: "SUPABASE_URL atau SUPABASE_SERVICE_ROLE_KEY belum diatur di Vercel" });
+    const cc6Url = process.env.N8N_CC6_URL || "";
+    const n8nKey = process.env.N8N_API_KEY || "";
+
+    if (!sbUrl || !sbServiceKey || !cc6Url) {
+      return res.status(500).json({ error: "Environment variables Vercel belum lengkap" });
     }
 
-    const safeName = String(nama).replace(/[^a-zA-Z0-9._-]/g, "_");
-    const path = `${Date.now()}_${safeName}`;
+    // Buat Signed Read URL sementara (berlaku 1 jam) agar n8n bisa mengunduh file
+    const signedFiles = [];
+    for (const f of files) {
+      const sr = await fetch(`${sbUrl}/storage/v1/object/sign/cc-lampiran/${encodeURIComponent(f.path)}`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${sbServiceKey}`,
+          apikey: sbServiceKey,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ expiresIn: 3600 })
+      });
 
-    // Minta Signed Upload URL ke Supabase Storage (bucket privat: cc-lampiran)
-    const r = await fetch(`${sbUrl}/storage/v1/object/upload/sign/cc-lampiran/${encodeURIComponent(path)}`, {
+      if (!sr.ok) {
+        const txt = await sr.text();
+        return res.status(sr.status).json({ error: "Gagal membuat tautan baca sementara: " + txt });
+      }
+
+      const sData = await sr.json();
+      const signedUrl = sData.signedURL?.startsWith("http")
+        ? sData.signedURL
+        : `${sbUrl}/storage/v1${sData.signedURL}`;
+
+      signedFiles.push({
+        url: signedUrl,
+        nama: f.nama,
+        mime: f.mime,
+        ukuran: f.ukuran,
+        path: f.path
+      });
+    }
+
+    // Kirim ke Webhook CC6 di n8n
+    const n8nRes = await fetch(cc6Url, {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${sbServiceKey}`,
-        apikey: sbServiceKey,
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
+        ...(n8nKey ? { "X-API-Key": n8nKey } : {})
       },
-      body: JSON.stringify({ upsert: true })
+      body: JSON.stringify({
+        text: text || "Analisis lampiran ini.",
+        session_id: session_id || "s-" + Date.now(),
+        files: signedFiles
+      })
     });
 
-    if (!r.ok) {
-      const txt = await r.text();
-      return res.status(r.status).json({ error: "Gagal membuat upload URL Supabase: " + txt });
-    }
-
-    const data = await r.json();
-    const uploadUrl = data.url?.startsWith("http")
-      ? data.url
-      : `${sbUrl}/storage/v1${data.url}`;
-
-    return res.status(200).json({ uploadUrl, path, mime });
+    const out = await n8nRes.json().catch(() => ({}));
+    return res.status(n8nRes.status).json(out);
   } catch (err) {
     return res.status(500).json({ error: err.message });
   }
