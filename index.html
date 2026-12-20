@@ -1214,39 +1214,34 @@ function getOwnerCode() {
           fetch(`${base}/rest/v1/cc_leads?select=*&limit=10`, { headers })
         ]);
         if (apRes.status === "fulfilled" && apRes.value.ok) {
-          const rows = await apRes.value.json();
-          if (rows.length) {
-            AP = rows.map(r => ({
-              id: r.id,
-              j: r.title || r.summary || "Tiket Persetujuan",
-              by: r.agent_slug || "Agent",
-              r: r.risk_level || "NORMAL",
-              sla: r.sla_status || "Aktif",
-              late: String(r.sla_status || "").toLowerCase().includes("lewat") ? 1 : 0
-            }));
-          }
-        }
-        if (fdRes.status === "fulfilled" && fdRes.value.ok) {
-          const rows = await fdRes.value.json();
-          if (rows.length) {
-            FEED = rows.map(r => [
-              r.ts ? new Date(r.ts).toLocaleTimeString("id-ID", { timeZone: "Asia/Makassar", hour: "2-digit", minute: "2-digit" }).replace(".", ":") : "--:--",
-              r.kind || "Info",
-              r.message || ""
-            ]);
-          }
-        }
-        if (ldRes.status === "fulfilled" && ldRes.value.ok) {
-          const rows = await ldRes.value.json();
-          if (rows.length) {
-            LEADS = rows.map(r => [
+        const rows = await apRes.value.json();
+        AP = rows.map(r => ({
+          id: r.id,
+          j: r.title || r.summary || "Tiket Persetujuan",
+          by: r.agent_slug || "Agent",
+          r: r.risk_level || "NORMAL",
+          sla: r.sla_status || "Aktif",
+          late: String(r.sla_status || "").toLowerCase().includes("lewat") ? 1 : 0
+        }));
+      }
+      if (fdRes.status === "fulfilled" && fdRes.value.ok) {
+        const rows = await fdRes.value.json();
+        FEED = rows.map(r => [
+          r.ts ? new Date(r.ts).toLocaleTimeString("id-ID", { timeZone: "Asia/Makassar", hour: "2-digit", minute: "2-digit" }).replace(".", ":") : "--:--",
+          r.kind || "info",
+          r.message || ""
+        ]);
+      }
+      if (ldRes.status === "fulfilled" && ldRes.value.ok) {
+        const rows = await ldRes.value.json();
+        LEADS = rows.map(r => [
               r.session_id || "#" + r.id,
               `${r.label || "Dingin"} · ${r.skor ?? 0}`,
               r.handled_by === "human" ? "Tim Manusia" : "Komang AI",
               r.label === "Panas" ? "b" : r.label === "Hangat" ? "w" : "m"
             ]);
           }
-        }
+        
         kpi(); aps(); feed(); side();
         toast("Sinkronisasi data Supabase selesai.", "ok");
       } catch {
