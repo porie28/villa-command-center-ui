@@ -977,36 +977,90 @@ let CFG = loadConfig();
         : "Router: dialihkan ke Wira · Finance, pendukung Bayu · Construct.";
       c.innerHTML += `<div class="rt">${esc(rt)}</div>`;
 
-      if (!isInit && CFG.mode === "live" && CFG.n8nUrl) {
+      if (!isInit && CFG.mode === "live") {
         try {
-          const res = await fetch(`${CFG.n8nUrl.replace(/\/+$/, "")}/cc/chat`, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              ...(CFG.n8nKey ? { "X-API-Key": CFG.n8nKey } : {})
-            },
-            body: JSON.stringify({ message: t, actor: "Pemilik", files: fl.map(f => ({ name: f.name, size: f.size, type: f.type })) })
-          });
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          const data = await res.json();
-          let reply = "";
-if (data && Array.isArray(data.pesan) && data.pesan.length > 0) {
-  reply = data.pesan
-    .map(p => (data.pesan.length > 1 ? `**${p.label || p.nama}:**\n` : "") + p.teks)
-    .join("\n\n---\n\n");
-} else {
-  reply = data?.reply || data?.answer || data?.message || JSON.stringify(data);
-}
-          
-      const fmtReply = esc(reply)
-        .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
-        .replace(/\*(.*?)\*/g, "<em>$1</em>")
-        .replace(/\n/g, "<br>");
-      c.innerHTML += `<div class="msg bot">${fmtReply}</div>`;
-      c.scrollTop = c.scrollHeight;
-      return;
-    } catch (err) {
-          toast("Koneksi CC1 gagal; menampilkan balasan fallback.", "warn");
+          let data;
+
+          // 1. Jika ada file lampiran -> lewat CC6 (/api/upload-url & /api/analisis)
+          if (fl.length > 0) {
+            const uploadedFiles = [];
+            for (const f of fl) {
+              // Minta tautan unggah sementara ke Vercel API
+              const uRes = await fetch("/api/upload-url", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  nama: f.name,
+                  mime: f.type || "application/octet-stream",
+                  ukuran: f.size
+                })
+              });
+              if (!uRes.ok) throw new Error("Gagal meminta URL unggah (" + uRes.status + ")");
+              const uData = await uRes.json();
+
+              // Unggah file langsung ke Supabase Storage
+              const putRes = await fetch(uData.uploadUrl, {
+                method: "PUT",
+                headers: { "Content-Type": f.type || "application/octet-stream" },
+                body: f
+              });
+              if (!putRes.ok) throw new Error("Gagal mengunggah file ke Supabase (" + putRes.status + ")");
+
+              uploadedFiles.push({
+                path: uData.path,
+                nama: f.name,
+                mime: f.type || "application/octet-stream",
+                ukuran: f.size
+              });
+            }
+
+            // Kirim daftar file yang sudah terunggah ke CC6 lewat /api/analisis
+            const aRes = await fetch("/api/analisis", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                text: t,
+                session_id: "s-" + Date.now(),
+                files: uploadedFiles
+              })
+            });
+            if (!aRes.ok) throw new Error("Gagal memanggil CC6 (" + aRes.status + ")");
+            data = await aRes.json();
+
+          // 2. Jika tidak ada file -> tetap kirim ke chat biasa CC1
+          } else if (CFG.n8nUrl) {
+            const res = await fetch(`${CFG.n8nUrl.replace(/\/+$/, "")}/cc/chat`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                ...(CFG.n8nKey ? { "X-API-Key": CFG.n8nKey } : {})
+              },
+              body: JSON.stringify({ message: t, actor: "Pemilik", files: [] })
+            });
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            data = await res.json();
+          }
+
+          if (data) {
+            let reply = "";
+            if (Array.isArray(data.pesan) && data.pesan.length > 0) {
+              reply = data.pesan
+                .map(p => (data.pesan.length > 1 ? `**${p.label || p.nama}:**\n` : "") + p.teks)
+                .join("\n\n---\n\n");
+            } else {
+              reply = data?.reply || data?.answer || data?.message || data?.respon?.pesan || JSON.stringify(data);
+            }
+
+            const fmtReply = esc(reply)
+              .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+              .replace(/\*(.*?)\*/g, "<em>$1</em>")
+              .replace(/\n/g, "<br>");
+            c.innerHTML += `<div class="msg bot">${fmtReply}</div>`;
+            c.scrollTop = c.scrollHeight;
+            return;
+          }
+        } catch (err) {
+          toast("Koneksi gagal: " + err.message, "warn");
         }
       }
 
