@@ -1,6 +1,12 @@
-
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
+
+  // Cek Kode Akses Owner
+  const expectedCode = process.env.OWNER_ACCESS_CODE || "";
+  const sentCode = req.headers["x-owner-code"] || "";
+  if (!expectedCode || sentCode !== expectedCode) {
+    return res.status(401).json({ error: "Kode akses Owner salah atau belum diisi." });
+  }
 
   try {
     const { nama, mime, ukuran } = req.body || {};
