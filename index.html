@@ -976,7 +976,14 @@ let CFG = loadConfig();
       c.innerHTML += `<div class="rt">${esc(t)}</div>`;
       c.scrollTop = c.scrollHeight;
     }
-
+function getOwnerCode() {
+      let code = localStorage.getItem("cc7_owner_code") || "";
+      if (!code) {
+        code = (prompt("Masukkan Kode Akses Owner:") || "").trim();
+        if (code) localStorage.setItem("cc7_owner_code", code);
+      }
+      return code;
+    }
     async function say(t, fl = [], isInit = false) {
       const c = $("#chat");
       const m = (t.match(/@(\w+)/) || [])[1];
@@ -993,19 +1000,29 @@ let CFG = loadConfig();
           let data;
 
           // 1. Jika ada file lampiran -> lewat CC6 (/api/upload-url & /api/analisis)
-          if (fl.length > 0) {
+         if (fl.length > 0) {
+            const ownerCode = getOwnerCode();
+            if (!ownerCode) throw new Error("Kode akses Owner diperlukan.");
+
             const uploadedFiles = [];
             for (const f of fl) {
               // Minta tautan unggah sementara ke Vercel API
               const uRes = await fetch("/api/upload-url", {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: {
+                  "Content-Type": "application/json",
+                  "X-Owner-Code": ownerCode
+                },
                 body: JSON.stringify({
                   nama: f.name,
                   mime: f.type || "application/octet-stream",
                   ukuran: f.size
                 })
               });
+              if (uRes.status === 401) {
+                localStorage.removeItem("cc7_owner_code");
+                throw new Error("Kode akses Owner salah. Silakan coba kirim lagi.");
+              }
               if (!uRes.ok) throw new Error("Gagal meminta URL unggah (" + uRes.status + ")");
               const uData = await uRes.json();
 
@@ -1028,13 +1045,20 @@ let CFG = loadConfig();
             // Kirim daftar file yang sudah terunggah ke CC6 lewat /api/analisis
             const aRes = await fetch("/api/analisis", {
               method: "POST",
-              headers: { "Content-Type": "application/json" },
+              headers: {
+                "Content-Type": "application/json",
+                "X-Owner-Code": ownerCode
+              },
               body: JSON.stringify({
                 text: t,
                 session_id: "s-" + Date.now(),
                 files: uploadedFiles
               })
             });
+            if (aRes.status === 401) {
+              localStorage.removeItem("cc7_owner_code");
+              throw new Error("Kode akses Owner salah. Silakan coba kirim lagi.");
+            }
             if (!aRes.ok) throw new Error("Gagal memanggil CC6 (" + aRes.status + ")");
             data = await aRes.json();
 
