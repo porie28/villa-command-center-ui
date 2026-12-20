@@ -376,7 +376,16 @@
       background: var(--badbg);
     }
     button.btn.sm { min-height: 40px; padding: 0 14px; font-size: 13px; }
-
+button.btn.rec {
+      background: var(--badbg);
+      color: var(--bad);
+      border-color: var(--bad);
+      animation: pulseRec 1.2s infinite;
+    }
+    @keyframes pulseRec {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(155, 44, 44, 0.35); }
+      50% { box-shadow: 0 0 0 6px rgba(155, 44, 44, 0); }
+    }
     /* Attachments */
     .att { position: relative; flex: 0 0 auto; }
     .menu {
@@ -611,6 +620,8 @@
             </div>
           </div>
           <input class="grow" id="q" type="text" aria-label="Pesan untuk agent" placeholder="Contoh: @Bayu analisis foto progres ini" />
+          <button class="btn" id="micBtn" type="button" title="Perintah suara (Bahasa Indonesia)" aria-label="Perintah suara" style="padding:0 12px;font-size:16px;">🎤</button>
+          <button class="btn" id="ttsBtn" type="button" title="Bacakan balasan agent" aria-label="Bacakan balasan agent" style="padding:0 12px;font-size:16px;">🔇</button>
           <button class="btn p" id="send" type="button">Kirim</button>
         </div>
         <input type="file" id="fin" multiple hidden accept="image/*,.pdf,.xlsx,.csv" />
@@ -1218,7 +1229,108 @@ let CFG = loadConfig();
         toast("Gagal memuat data Supabase. Menampilkan data contoh.", "err");
       }
     }
+/* Voice Command (STT) & Baca Balasan (TTS) */
+    let ttsOn = false;
+    let rec = null;
+    let isListening = false;
 
+    const ttsBtn = $("#ttsBtn");
+    const micBtn = $("#micBtn");
+
+    function speakText(text) {
+      if (!ttsOn || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const clean = String(text)
+          .replace(/\*\*/g, "")
+          .replace(/\*/g, "")
+          .replace(/[#_`]/g, "")
+          .replace(/\n+/g, ". ")
+          .slice(0, 600);
+        const u = new SpeechSynthesisUtterance(clean);
+        u.lang = "id-ID";
+        u.rate = 1.05;
+        window.speechSynthesis.speak(u);
+      } catch {}
+    }
+
+    if (ttsBtn) {
+      ttsBtn.onclick = () => {
+        ttsOn = !ttsOn;
+        ttsBtn.textContent = ttsOn ? "🔊" : "🔇";
+        ttsBtn.classList.toggle("p", ttsOn);
+        if (!ttsOn && "speechSynthesis" in window) window.speechSynthesis.cancel();
+        toast(ttsOn ? "Suara balasan agent aktif." : "Suara balasan agent dimatikan.", "ok");
+      };
+    }
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec && micBtn) {
+      micBtn.title = "Browser ini belum mendukung perintah suara";
+      micBtn.onclick = () => toast("Gunakan Chrome, Edge, atau Opera versi terbaru untuk fitur suara.", "warn");
+    } else if (micBtn) {
+      rec = new SpeechRec();
+      rec.lang = "id-ID";
+      rec.interimResults = true;
+      rec.continuous = false;
+
+      let baseText = "";
+
+      rec.onstart = () => {
+        isListening = true;
+        baseText = $("#q").value ? $("#q").value.trim() + " " : "";
+        micBtn.classList.add("rec");
+        micBtn.textContent = "⏹️";
+        toast("Mendengarkan... silakan bicara.", "ok");
+      };
+
+      rec.onresult = e => {
+        let transcript = "";
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          transcript += e.results[i][0].transcript;
+        }
+        $("#q").value = baseText + transcript;
+      };
+
+      rec.onerror = e => {
+        if (e.error === "not-allowed") {
+          toast("Izin mikrofon ditolak. Aktifkan izin mic di browser.", "err");
+        } else if (e.error !== "aborted") {
+          toast("Gagal menangkap suara: " + e.error, "warn");
+        }
+      };
+
+      rec.onend = () => {
+        isListening = false;
+        micBtn.classList.remove("rec");
+        micBtn.textContent = "🎤";
+        $("#q").focus();
+      };
+
+      micBtn.onclick = () => {
+        if (isListening) {
+          rec.stop();
+        } else {
+          try {
+            rec.start();
+          } catch {}
+        }
+      };
+    }
+
+    // Otomatis bacakan pesan bot terbaru jika mode speaker (🔊) aktif
+    const chatBox = $("#chat");
+    if (chatBox) {
+      new MutationObserver(muts => {
+        for (const m of muts) {
+          for (const node of m.addedNodes) {
+            if (node.nodeType === 1 && node.classList.contains("bot")) {
+              speakText(node.innerText || node.textContent || "");
+            }
+          }
+        }
+      }).observe(chatBox, { childList: true });
+    }
     /* Boot */
     updateModeUI();
     say("@Ayu apakah dispensasi KDB mungkin untuk lokasi ini?", [], true);
