@@ -863,16 +863,18 @@ let CFG = loadConfig();
     }
 
     /* Renderers */
-    function kpi() {
-      const w = AG.filter(a => a.s === "bekerja").length;
-      $("#kpi").innerHTML = [
-        [w + " / 7", "Agent sedang bekerja"],
-        [AP.length, "Menunggu keputusan Anda"],
-        [12, "Tugas selesai hari ini"],
-        [RISK.length, "Risiko perlu perhatian"]
-      ].map(x => `<div class="card"><div class="n">${x[0]}</div><div class="l">${x[1]}</div></div>`).join("");
-      $("#apc").textContent = AP.length + " menunggu";
-    }
+    let DONE_TODAY = 0;
+
+function kpi() {
+  const w = AG.filter(a => a.s === "bekerja").length;
+  $("#kpi").innerHTML = [
+    [w + " / 7", "Agent sedang bekerja"],
+    [AP.length, "Menunggu keputusan Anda"],
+    [DONE_TODAY, "Tugas selesai hari ini"],
+    [RISK.length, "Risiko perlu perhatian"]
+  ].map(x => `<div class="card"><div class="n">${x[0]}</div><div class="l">${x[1]}</div></div>`).join("");
+  $("#apc").textContent = AP.length + " menunggu";
+}
 
     function team() {
       $("#team").innerHTML = AG.map(a => `
@@ -1206,41 +1208,60 @@ function getOwnerCode() {
         return;
       }
       const base = CFG.sbUrl.replace(/\/+$/, "");
-      const headers = { apikey: CFG.sbKey, Authorization: "Bearer " + CFG.sbKey };
-      try {
-        const [apRes, fdRes, ldRes] = await Promise.allSettled([
-          fetch(`${base}/rest/v1/cc_approvals?select=*&limit=20`, { headers }),
-          fetch(`${base}/rest/v1/cc_activity_feed?select=*&order=ts.desc&limit=10`, { headers }),
-          fetch(`${base}/rest/v1/cc_leads?select=*&limit=10`, { headers })
-        ]);
-        if (apRes.status === "fulfilled" && apRes.value.ok) {
-        const rows = await apRes.value.json();
-        AP = rows.map(r => ({
-          id: r.id,
-          j: r.title || r.summary || "Tiket Persetujuan",
-          by: r.agent_slug || "Agent",
-          r: r.risk_level || "NORMAL",
-          sla: r.sla_status || "Aktif",
-          late: String(r.sla_status || "").toLowerCase().includes("lewat") ? 1 : 0
-        }));
-      }
-      if (fdRes.status === "fulfilled" && fdRes.value.ok) {
-        const rows = await fdRes.value.json();
-        FEED = rows.map(r => [
-          r.ts ? new Date(r.ts).toLocaleTimeString("id-ID", { timeZone: "Asia/Makassar", hour: "2-digit", minute: "2-digit" }).replace(".", ":") : "--:--",
-          r.kind || "info",
-          r.message || ""
-        ]);
-      }
-      if (ldRes.status === "fulfilled" && ldRes.value.ok) {
-        const rows = await ldRes.value.json();
-        LEADS = rows.map(r => [
-              r.session_id || "#" + r.id,
-              `${r.label || "Dingin"} · ${r.skor ?? 0}`,
-              r.handled_by === "human" ? "Tim Manusia" : "Komang AI",
-              r.label === "Panas" ? "b" : r.label === "Hangat" ? "w" : "m"
-            ]);
-          }
+      const [apRes, fdRes, ldRes, rkRes, tkRes] = await Promise.allSettled([
+      fetch(`${base}/rest/v1/cc_approvals?select=*&limit=20`, { headers }),
+      fetch(`${base}/rest/v1/cc_activity_feed?select=*&order=ts.desc&limit=10`, { headers }),
+      fetch(`${base}/rest/v1/cc_leads?select=*&limit=10`, { headers }),
+      fetch(`${base}/rest/v1/cc_risks?select=*&limit=20`, { headers }),
+      fetch(`${base}/rest/v1/cc_tasks?select=*&limit=100`, { headers })
+    ]);
+    if (apRes.status === "fulfilled" && apRes.value.ok) {
+      const rows = await apRes.value.json();
+      AP = rows.map(r => ({
+        id: r.id,
+        j: r.title || r.summary || "Tiket Persetujuan",
+        by: r.agent_slug || "Agent",
+        r: r.risk_level || "NORMAL",
+        sla: r.sla_status || "Aktif",
+        late: String(r.sla_status || "").toLowerCase().includes("lewat") ? 1 : 0
+      }));
+    }
+    if (fdRes.status === "fulfilled" && fdRes.value.ok) {
+      const rows = await fdRes.value.json();
+      FEED = rows.map(r => [
+        r.ts ? new Date(r.ts).toLocaleTimeString("id-ID", { timeZone: "Asia/Makassar", hour: "2-digit", minute: "2-digit" }).replace(".", ":") : "--:--",
+        r.kind || "info",
+        r.message || ""
+      ]);
+    }
+    if (ldRes.status === "fulfilled" && ldRes.value.ok) {
+      const rows = await ldRes.value.json();
+      LEADS = rows.map(r => [
+        r.session_id || "#" + r.id,
+        `${r.label || "Dingin"} · ${r.skor ?? 0}`,
+        r.handled_by === "human" ? "Tim Manusia" : "Komang AI",
+        r.label === "Panas" ? "b" : r.label === "Hangat" ? "w" : "m"
+      ]);
+    }
+    if (rkRes.status === "fulfilled" && rkRes.value.ok) {
+      const rows = await rkRes.value.json();
+      RISK = rows.map(r => r.title || r.uraian || r.message || r.ref || "Risiko terdeteksi");
+    }
+    if (tkRes.status === "fulfilled" && tkRes.value.ok) {
+      const rows = await tkRes.value.json();
+      DONE_TODAY = rows.filter(r => ["selesai", "done", "completed"].includes(String(r.status || "").toLowerCase())).length;
+      AG = AG.map(a => {
+        const nama = String(a.n || "").toLowerCase();
+        const mine = rows.filter(r => String(r.agent_slug || r.owner || r.agent || "").toLowerCase().includes(nama));
+        const aktif = mine.filter(r => !["selesai", "done", "completed", "batal"].includes(String(r.status || "").toLowerCase()));
+        const statusBaru = aktif.length > 0 ? "bekerja" : "idle";
+        const teksBaru = aktif.length > 0
+          ? (aktif[0].title || aktif[0].task || aktif[0].description || "Menjalankan tugas aktif.")
+          : "Tidak ada tugas aktif.";
+        return { ...a, a: aktif.length, s: statusBaru, t: teksBaru };
+      });
+    }
+    kpi(); team(); aps(); feed(); side();
         
         kpi(); aps(); feed(); side();
         toast("Sinkronisasi data Supabase selesai.", "ok");
