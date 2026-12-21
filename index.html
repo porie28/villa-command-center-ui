@@ -1261,13 +1261,11 @@ function getOwnerCode() {
         return { ...a, a: aktif.length, s: statusBaru, t: teksBaru };
       });
     }
-    return { ...a, a: aktif.length, s: statusBaru, t: teksBaru };
-      });
-    }
+   
     kpi(); team(); aps(); feed(); side();
     toast("Sinkronisasi data Supabase selesai.", "ok");
   } catch {
-      } catch {
+       
         toast("Gagal memuat data Supabase. Menampilkan data contoh.", "err");
       }
     }
