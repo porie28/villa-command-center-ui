@@ -1259,16 +1259,14 @@ function getOwnerCode() {
           ? (aktif[0].title || aktif[0].task || aktif[0].description || "Menjalankan tugas aktif.")
           : "Tidak ada tugas aktif.";
         return { ...a, a: aktif.length, s: statusBaru, t: teksBaru };
-      });
+     });
     }
-   
     kpi(); team(); aps(); feed(); side();
     toast("Sinkronisasi data Supabase selesai.", "ok");
   } catch {
-       
-        toast("Gagal memuat data Supabase. Menampilkan data contoh.", "err");
-      }
-    }
+    toast("Gagal memuat data Supabase. Menampilkan data contoh.", "err");
+  }
+}
 /* Voice Command (STT) & Baca Balasan (TTS) */
     let ttsOn = false;
     let rec = null;
