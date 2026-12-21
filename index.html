@@ -1252,9 +1252,22 @@ function getOwnerCode() {
     if (tkRes.status === "fulfilled" && tkRes.value.ok) {
       const rows = await tkRes.value.json();
       DONE_TODAY = rows.filter(r => ["selesai", "done", "completed"].includes(String(r.status || "").toLowerCase())).length;
+      const SLUG_MAP = {
+        arya: "control_mgmt",
+        dewi: "development_design",
+        bayu: "construction",
+        sari: "administration",
+        wira: "finance",
+        ayu: "legal_hrd",
+        komang: "marketing"
+      };
       AG = AG.map(a => {
         const nama = String(a.n || "").toLowerCase();
-        const mine = rows.filter(r => String(r.agent_slug || r.owner || r.agent || "").toLowerCase().includes(nama));
+        const slug = SLUG_MAP[nama] || "";
+        const mine = rows.filter(r => {
+          const ag = String(r.agent_slug || r.owner || r.agent || "").toLowerCase();
+          return ag.includes(nama) || (slug && ag.includes(slug));
+        });
         const aktif = mine.filter(r => !["selesai", "done", "completed", "batal"].includes(String(r.status || "").toLowerCase()));
         const statusBaru = aktif.length > 0 ? "bekerja" : "idle";
         const teksBaru = aktif.length > 0
