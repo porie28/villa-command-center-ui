@@ -1182,34 +1182,14 @@ function getOwnerCode() {
       if (CFG.mode === "live") await syncSupabase();
     };
 
-    async function syncSupabase() {
-      if (!CFG.sbUrl || !CFG.sbKey) {
-        if (chRes && chRes.status === "fulfilled" && chRes.value.ok) {
-      const chats = await chRes.value.json();
-      const box = $("#chat");
-      if (box && Array.isArray(chats) && chats.length > 0) {
-        box.innerHTML = "";
-        chats.forEach(c => {
-          const d = document.createElement("div");
-          const isOwner = String(c.speaker || "").toLowerCase() === "owner" || String(c.speaker || "").toLowerCase() === "user";
-          d.className = "msg " + (isOwner ? "user" : "bot");
-          if (isOwner) {
-            d.textContent = c.message || "";
-          } else {
-            const label = (SLUG_MAP && SLUG_MAP[c.agent_slug]) ? SLUG_MAP[c.agent_slug] : (c.agent_slug || "Agent");
-            d.innerHTML = `<div class="who">${label}</div>${(c.message || "").replace(/\n/g, "<br>")}`;
-          }
-          box.appendChild(d);
-        });
-        box.scrollTop = box.scrollHeight;
-      }
-    }
-        toast("Lengkapi Supabase URL & Anon Key untuk memuat data asli.", "warn");
-        return;
-      }
-      const base = CFG.sbUrl.replace(/\/+$/, "");
-      const headers = { apikey: CFG.sbKey, Authorization: "Bearer " + CFG.sbKey };
-      try {
+   async function syncSupabase() {
+  if (!CFG.sbUrl || !CFG.sbKey) {
+    toast("Lengkapi Supabase URL & Anon Key untuk memuat data asli.", "warn");
+    return;
+  }
+  const base = CFG.sbUrl.replace(/\/+$/, "");
+  const headers = { apikey: CFG.sbKey, Authorization: "Bearer " + CFG.sbKey };
+  try {
       const [apRes, fdRes, ldRes, rkRes, tkRes, chRes] = await Promise.allSettled([
       fetch(`${base}/rest/v1/cc_approvals?select=*&limit=20`, { headers }),
       fetch(`${base}/rest/v1/cc_activity_feed?select=*&order=ts.desc&limit=10`, { headers }),
@@ -1278,6 +1258,27 @@ function getOwnerCode() {
      });
     }
     kpi(); team(); aps(); feed(); side();
+    if (chRes && chRes.status === "fulfilled" && chRes.value.ok) {
+      const chats = await chRes.value.json();
+      const box = $("#chat");
+      if (box && Array.isArray(chats) && chats.length > 0) {
+        box.innerHTML = "";
+        chats.forEach(c => {
+          const d = document.createElement("div");
+          const sp = String(c.speaker || "").toLowerCase();
+          const isOwner = sp === "owner" || sp === "user";
+          d.className = "msg " + (isOwner ? "user" : "bot");
+          if (isOwner) {
+            d.textContent = c.message || "";
+          } else {
+            const label = (typeof SLUG_MAP !== "undefined" && SLUG_MAP[c.agent_slug]) ? SLUG_MAP[c.agent_slug] : (c.agent_slug || "Agent");
+            d.innerHTML = `<div class="who">${label}</div>${(c.message || "").replace(/\n/g, "<br>")}`;
+          }
+          box.appendChild(d);
+        });
+        box.scrollTop = box.scrollHeight;
+      }
+    }
     toast("Sinkronisasi data Supabase selesai.", "ok");
   } catch {
     toast("Gagal memuat data Supabase. Menampilkan data contoh.", "err");
