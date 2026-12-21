@@ -1208,6 +1208,7 @@ function getOwnerCode() {
         return;
       }
       const base = CFG.sbUrl.replace(/\/+$/, "");
+      const headers = { apikey: CFG.sbKey, Authorization: "Bearer " + CFG.sbKey };
       try {
       const [apRes, fdRes, ldRes, rkRes, tkRes] = await Promise.allSettled([
       fetch(`${base}/rest/v1/cc_approvals?select=*&limit=20`, { headers }),
