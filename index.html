@@ -1208,6 +1208,7 @@ function getOwnerCode() {
         return;
       }
       const base = CFG.sbUrl.replace(/\/+$/, "");
+      try {
       const [apRes, fdRes, ldRes, rkRes, tkRes] = await Promise.allSettled([
       fetch(`${base}/rest/v1/cc_approvals?select=*&limit=20`, { headers }),
       fetch(`${base}/rest/v1/cc_activity_feed?select=*&order=ts.desc&limit=10`, { headers }),
